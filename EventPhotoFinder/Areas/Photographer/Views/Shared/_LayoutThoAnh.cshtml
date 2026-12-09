@@ -1,0 +1,76 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    var navigation = new[] {
+        ("BangDieuKhien", "Tổng quan", "grid"),
+        ("Album", "Album sự kiện", "album"),
+        ("CongViec", "Tiến trình xử lý", "activity"),
+        ("GoiDichVu", "Gói dịch vụ", "package"),
+        ("Studio", "Hồ sơ studio", "studio"),
+        ("Chat", "Chat hỗ trợ", "chat"),
+        ("TaiKhoan", "Đổi mật khẩu", "lock")
+    };
+    var accountName = User.Identity?.Name ?? "Thợ ảnh";
+    var vietnamNow = DateTime.UtcNow.AddHours(7);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <title>@ViewData["Title"] · Studio Cpic</title>
+    <partial name="_Favicons" />
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/tho-anh.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cpic-fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cpic-theme.css" asp-append-version="true" />
+</head>
+<body class="cd-studio">
+    <partial name="_WorkspaceIcons" />
+    <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
+    <aside class="admin-sidebar offcanvas offcanvas-start" id="studio-menu" tabindex="-1" aria-labelledby="studio-brand">
+        <div class="sidebar-brand">
+            <a id="studio-brand" asp-area="Photographer" asp-controller="BangDieuKhien" asp-action="Index"><img class="cpic-lockup" src="~/images/cpic/logo-primary.svg" asp-append-version="true" width="152" height="56" alt="Cpic"><small>KHÔNG GIAN NHIẾP ẢNH</small></a>
+            <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#studio-menu" aria-label="Đóng điều hướng"></button>
+        </div>
+        <div class="workspace-label"><span class="workspace-icon"><img src="~/images/cpic/symbol-black.svg" width="24" height="24" alt=""></span><div><strong>@(ViewData["TenStudio"] ?? "Studio của bạn")</strong><small>Quản lý album</small></div><span class="workspace-badge">STUDIO</span></div>
+        <nav class="sidebar-navigation" aria-label="Điều hướng studio">
+            <p class="nav-section-label">KHÔNG GIAN LÀM VIỆC</p>
+            @foreach (var item in navigation)
+            {
+                if (item.Item1 == "GoiDichVu") { <p class="nav-section-label second-label">DỊCH VỤ & TÀI KHOẢN</p> }
+                <a asp-area="Photographer" asp-controller="@item.Item1" asp-action="@(item.Item1 == "TaiKhoan" ? "DoiMatKhau" : "Index")" class="sidebar-link @(current == item.Item1 ? "active" : "")" aria-current="@(current == item.Item1 ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#icon-@item.Item3" /></svg><span>@item.Item2</span>@if (current == item.Item1) { <span class="active-dot" aria-hidden="true"></span> }</a>
+                @if (item.Item1 == "GoiDichVu")
+                {
+                    <a asp-area="Photographer" asp-controller="GoiDichVu" asp-action="YeuCau" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#icon-card" /></svg><span>Đăng ký của tôi</span></a>
+                }
+            }
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-tip"><a asp-area="Photographer" asp-controller="Album" asp-action="TaoMoi">Tạo một album mới <svg class="icon" aria-hidden="true"><use href="#icon-arrow" /></svg></a></div>
+            <div class="sidebar-account"><span class="avatar">TA</span><div><strong title="@accountName">@accountName</strong><small>Tài khoản thợ ảnh</small></div><form asp-area="" asp-controller="TaiKhoan" asp-action="DangXuat" method="post"><button class="logout-button" aria-label="Đăng xuất" title="Đăng xuất"><svg class="icon" aria-hidden="true"><use href="#icon-logout" /></svg></button></form></div>
+        </div>
+    </aside>
+    <div class="admin-shell">
+        <header class="admin-topbar"><div class="topbar-left"><button class="menu-button d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#studio-menu" aria-controls="studio-menu" aria-label="Mở điều hướng"><svg class="icon" aria-hidden="true"><use href="#icon-menu" /></svg></button><span class="breadcrumb-home">Không gian studio</span><span class="breadcrumb-separator">/</span><strong>@ViewData["Title"]</strong></div><a class="website-link" asp-area="" asp-controller="Home" asp-action="Index">Xem website <svg class="icon" aria-hidden="true"><use href="#icon-external" /></svg></a></header>
+        <main class="admin-content" id="noi-dung">
+            @if (TempData["ThanhCong"] is string success) { <div class="alert alert-success" role="status">@success</div> }
+            @if (TempData["Loi"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+            @RenderBody()
+            <footer class="admin-footer"><span>© @vietnamNow.Year Cpic</span><span>Không gian dành cho nhiếp ảnh gia · Giờ Việt Nam UTC+7</span></footer>
+        </main>
+    </div>
+<dialog id="photo-viewer" class="photo-viewer" aria-label="Xem ảnh trong album">
+    <div class="viewer-toolbar"><span id="viewer-counter"></span><div class="viewer-actions"><button type="button" id="viewer-original" class="viewer-action" aria-pressed="false">Xem ảnh gốc</button>@if(ViewData["ViewerAlbumId"] is int viewerAlbumId){<form id="viewer-cover-form" method="post" asp-controller="Album" asp-action="ChonAnhBia" asp-route-id="@viewerAlbumId"><input id="viewer-cover-id" type="hidden" name="hinhAnhId"><button type="submit" id="viewer-cover" class="viewer-action">Đặt làm ảnh bìa album</button></form>}<a id="viewer-download" class="viewer-download" href="#">↓ Tải ảnh gốc</a></div><button type="button" id="viewer-close" aria-label="Đóng trình xem ảnh">×</button></div>
+    <button type="button" id="viewer-prev" class="viewer-arrow previous" aria-label="Ảnh trước">‹</button>
+    <div id="viewer-stage" class="viewer-stage"></div>
+    <p id="viewer-loading" class="viewer-loading" role="status">Đang tải ảnh…</p>
+    <button type="button" id="viewer-next" class="viewer-arrow next" aria-label="Ảnh tiếp theo">›</button>
+    <div class="viewer-footer"><span id="viewer-name"></span><span>← → Chuyển ảnh · Esc Đóng</span></div>
+</dialog>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script src="~/js/shared-image-loader.js" asp-append-version="true"></script><script src="~/js/photo-gallery.js" asp-append-version="true"></script><script src="~/js/tho-anh.js" asp-append-version="true"></script><script src="~/js/selfie-search.js" asp-append-version="true"></script><script src="~/js/selfie-camera.js" asp-append-version="true"></script>@await RenderSectionAsync("Scripts",required:false)<partial name="_AdminChatPresence" />
+<partial name="_PageLifecycle" />
+</body></html>
+
+

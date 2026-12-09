@@ -1,0 +1,72 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var navigation = new[] {
+        ("BangDieuKhien", "Tổng quan", "grid"),
+        ("NguoiDung", "Thợ ảnh", "users"),
+        ("Chat", "Tin nhắn thợ ảnh", "chat"),
+        ("Studio", "Studio", "studio"),
+        ("Album", "Album sự kiện", "album"),
+        ("GoiDichVu", "Gói dịch vụ", "package"),
+        ("DangKyGoi", "Đăng ký gói", "card"),
+        ("YeuCauGoi", "Yêu cầu đăng ký", "card"),
+        ("CongViecNen", "Công việc nền", "activity")
+    };
+    var descriptions = new Dictionary<string, string> {
+        ["BangDieuKhien"] = "Theo dõi hoạt động và quản lý nền tảng ở một nơi.",
+        ["Chat"] = "Trao đổi trực tiếp và hỗ trợ các thợ ảnh đã đăng ký.",
+        ["NguoiDung"] = "Quản lý tài khoản và quyền hoạt động của các thợ ảnh.",
+        ["Studio"] = "Theo dõi studio, chủ sở hữu và các album sự kiện.",
+        ["Album"] = "Theo dõi nội dung, thời hạn và trạng thái album.",
+        ["GoiDichVu"] = "Thiết lập hạn mức và tính năng phù hợp cho từng gói.",
+        ["DangKyGoi"] = "Quản lý thời hạn sử dụng và gói dịch vụ của studio.",
+        ["YeuCauGoi"] = "Tiếp nhận yêu cầu, chốt giá và xác nhận cấp gói cho studio.",
+        ["CongViecNen"] = "Kiểm tra tiến trình xử lý và các tác vụ cần chú ý."
+    };
+    var accountName = User.Identity?.Name ?? "Quản trị viên";
+    var vietnamNow = DateTime.UtcNow.AddHours(7);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head><partial name="_Favicons" />
+<meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <title>@ViewData["Title"] · Quản trị Cpic</title>
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/css/admin.css" rel="stylesheet" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/cpic-fonts.css" asp-append-version="true"><link rel="stylesheet" href="~/css/cpic-theme.css" asp-append-version="true"></head>
+<body class="cd-admin">
+    <partial name="_WorkspaceIcons" />
+    <a class="skip-link" href="#admin-content">Đến nội dung chính</a>
+    <aside class="admin-sidebar offcanvas offcanvas-start" tabindex="-1" id="admin-sidebar" aria-labelledby="sidebar-title">
+        <div class="sidebar-brand"><a asp-area="Admin" asp-controller="BangDieuKhien" asp-action="Index" id="sidebar-title"><img class="cpic-lockup" src="~/images/cpic/logo-primary.svg" asp-append-version="true" width="152" height="56" alt="Cpic"><small>KHÔNG GIAN QUẢN TRỊ</small></a><button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#admin-sidebar" aria-label="Đóng điều hướng"></button></div>
+        <div class="workspace-label"><span class="workspace-icon"><img src="~/images/cpic/symbol-black.svg" width="24" height="24" alt=""></span><div><strong>Cpic</strong><small>Quản trị nền tảng</small></div><span class="workspace-badge">ADMIN</span></div>
+        <nav class="sidebar-navigation" aria-label="Quản lý hệ thống"><p class="nav-section-label">KHÔNG GIAN LÀM VIỆC</p>
+        @foreach (var item in navigation)
+        {
+            if (item.Item1 == "GoiDichVu") { <p class="nav-section-label second-label">DỊCH VỤ & VẬN HÀNH</p> }
+            <a asp-area="Admin" asp-controller="@item.Item1" asp-action="Index" class="sidebar-link @(currentController == item.Item1 ? "active" : "")" aria-current="@(currentController == item.Item1 ? "page" : null)"><svg class="icon" aria-hidden="true"><use href="#icon-@item.Item3" /></svg><span>@item.Item2</span>
+            @if (item.Item1 is "Chat" or "YeuCauGoi") { <span class="sidebar-notification-badge" data-sidebar-count="@(item.Item1 == "Chat" ? "messages" : "registrations")" aria-live="polite" aria-atomic="true" hidden></span> }
+            else if(currentController == item.Item1){<span class="active-dot" aria-hidden="true"></span>}</a>
+        }
+        </nav>
+        <div class="sidebar-bottom"><div class="sidebar-tip"><a asp-area="" asp-controller="Home" asp-action="Index">Xem trang giới thiệu <svg class="icon" aria-hidden="true"><use href="#icon-external" /></svg></a></div><div class="sidebar-account"><span class="avatar">QT</span><div><strong title="@accountName">@accountName</strong><small>Quản trị viên</small></div><form asp-area="" asp-controller="TaiKhoan" asp-action="DangXuat" method="post"><button class="logout-button" aria-label="Đăng xuất" title="Đăng xuất"><svg class="icon" aria-hidden="true"><use href="#icon-logout" /></svg></button></form></div></div>
+    </aside>
+    <div class="admin-shell">
+        <header class="admin-topbar"><div class="topbar-left"><button class="menu-button d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#admin-sidebar" aria-controls="admin-sidebar" aria-label="Mở điều hướng"><svg class="icon" aria-hidden="true"><use href="#icon-menu" /></svg></button><span class="breadcrumb-home">Không gian quản trị</span><span class="breadcrumb-separator">/</span><strong>@ViewData["Title"]</strong></div><a class="website-link" asp-area="" asp-controller="Home" asp-action="Index">Xem website <svg class="icon" aria-hidden="true"><use href="#icon-external" /></svg></a></header>
+        <main id="admin-content" class="admin-content">
+            <div class="page-heading"><div><span class="page-eyebrow">QUẢN TRỊ NỀN TẢNG</span><h1>@ViewData["Title"]</h1><p>@(descriptions.GetValueOrDefault(currentController ?? "", "Quản lý thông tin trên nền tảng Cpic."))</p></div><div class="date-chip"><svg class="icon" aria-hidden="true"><use href="#icon-calendar" /></svg><span>@vietnamNow.ToString("dd/MM/yyyy")<small>Giờ Việt Nam · UTC+7</small></span></div></div>
+            @if (TempData["ThongBao"] is string msg) { <div class="alert alert-success" role="status">@msg</div> }
+            @RenderBody()
+            <footer class="admin-footer"><span>© @vietnamNow.Year Cpic</span><span>Không gian dành cho quản trị viên</span></footer>
+        </main>
+    </div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+<partial name="_AdminChatPresence" />
+<partial name="_PageLifecycle" />
+</body>
+</html>
+
+
