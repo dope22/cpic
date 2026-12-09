@@ -1,0 +1,24 @@
+@{ var registering = ViewContext.RouteData.Values["action"]?.ToString() == "DangKy"; }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101713">
+<title>@ViewData["Title"] · Cpic</title>
+<partial name="_Favicons" />
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"><link rel="stylesheet" href="~/css/tai-khoan.css" asp-append-version="true">
+<link rel="stylesheet" href="~/css/cpic-fonts.css" asp-append-version="true"><link rel="stylesheet" href="~/css/cpic-theme.css" asp-append-version="true"></head>
+<body class="cd-auth">
+<a class="skip-link" href="#auth-content">Đến biểu mẫu</a>
+<div class="auth-shell">
+<aside class="brand-panel">
+<a asp-controller="Home" asp-action="Index" class="brand-name"><img class="cpic-lockup" src="~/images/cpic/logo-dark.svg" asp-append-version="true" width="152" height="56" alt="Cpic"><small>Studio</small></a>
+<div class="brand-content"><span class="brand-tag">Cpic / Studio</span><h2>Quản lý album.<br>Chia sẻ ảnh.</h2><p>Smart way to find your moments.</p><div class="cpic-auth-symbol"><img src="~/images/cpic/symbol-green.svg" width="120" height="120" alt=""></div><div class="brand-features"><span>01 / Tạo album</span><span>02 / Đồng bộ Drive</span><span>03 / Chia sẻ ảnh</span></div></div>
+<p class="brand-copy">© @DateTime.UtcNow.Year Cpic</p>
+</aside>
+<main class="form-panel" id="auth-content"><div class="form-top"><a asp-controller="Home" asp-action="Index">← Về trang chủ</a><span>Không gian studio</span></div><div class="form-content">@RenderBody()</div><p class="form-bottom">@(registering ? "Tạo tài khoản để quản lý album." : "Đăng nhập để vào Studio.")</p></main>
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script><script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script src="~/js/tai-khoan.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+<partial name="_AdminChatPresence" />
+<partial name="_PageLifecycle" />
+</body></html>

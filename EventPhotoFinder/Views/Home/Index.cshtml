@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Tìm ảnh sự kiện và quản lý album";
+    ViewData["Description"] = "Cpic — tìm ảnh sự kiện bằng khuôn mặt, quản lý album, đồng bộ Google Drive và chia sẻ ảnh.";
+    Layout = "_LayoutGioiThieu";
+}
+<section class="cd-container cpic-hero" aria-labelledby="hero-title">
+    <div class="cpic-hero-copy" id="tim-anh">
+        <p class="cd-kicker"><span class="cpic-index">01</span> / TÌM ẢNH SỰ KIỆN</p>
+        <h1 id="hero-title" data-text-reveal>Tìm ảnh<br>của bạn.</h1>
+        <p class="cpic-tagline">Smart way to find your moments.</p>
+        <p id="find-title" class="cd-copy">Mở album, chụp hoặc tải selfie để lọc ảnh. Không cần tài khoản khách.</p><a class="cd-text-link cpic-home-find" href="#mo-album" data-focus-album>Mở album ↗</a>
+        <div class="cpic-hero-studio"><div><strong>Dành cho studio</strong><p>Đồng bộ Drive, quản lý và chia sẻ album.</p></div><partial name="_HomeStudioCta" model='@("Đăng nhập Studio")' /></div>
+    </div>
+    <div class="cpic-hero-tool" id="kham-pha" aria-labelledby="explore-title">
+        <div class="cpic-tool-top"><span id="explore-title">Album sự kiện</span><span class="cpic-tool-status">TRUY CẬP RIÊNG</span></div>
+        <div class="cpic-tool-symbol" data-parallax><img src="~/images/cpic/symbol-green.svg" width="64" height="64" alt=""></div>
+        <div class="cd-album-entry" id="mo-album" data-reveal><span class="cd-kicker">MỞ ALBUM</span><h3>Mã hoặc liên kết album</h3><p class="cd-copy">Dùng liên kết hoặc mã được nhiếp ảnh gia chia sẻ.</p><form class="cd-album-form" data-album-entry novalidate><label for="album-link">Liên kết hoặc mã album</label><div class="cd-album-input"><input id="album-link" name="album" type="text" inputmode="url" maxlength="2048" placeholder="Dán liên kết hoặc nhập mã" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="album-help album-error" required><button class="cd-album-submit" type="submit" disabled>Mở album <span aria-hidden="true">↗</span></button></div><p class="cd-fine-print" id="album-help">Bạn cũng có thể mở trực tiếp link hoặc quét mã QR đã nhận.</p><p class="cd-form-error" id="album-error" role="alert" hidden></p><noscript><p class="cd-copy">Hãy mở trực tiếp liên kết album trong trình duyệt, hoặc bật JavaScript để dùng ô mở album.</p></noscript></form><p class="cd-entry-note">Chưa có mã? Hỏi ban tổ chức sự kiện.</p></div>
+    </div>
+</section>
+<partial name="_HomeAttendees" />
+<section class="cd-container cpic-studio-section" id="tinh-nang" aria-labelledby="photographer-title" data-reveal>
+    <div><p class="cd-kicker">02 / STUDIO</p><h2 id="photographer-title" data-text-reveal>Quản lý album<br>trong một nơi.</h2><p class="cd-copy">Tạo album, đồng bộ thư mục Google Drive, thiết lập mật khẩu, quyền tải và chia sẻ qua mã QR.</p><partial name="_HomeStudioCta" model='@("Đăng ký Studio")' /></div>
+    <ol class="cpic-workflow"><li><span>01</span> Tạo album</li><li><span>02</span> Đồng bộ thư mục Drive</li><li><span>03</span> Chia sẻ mã hoặc QR</li><li><span>04</span> Theo dõi tiến trình xử lý</li></ol>
+</section>
+<partial name="_HomeServicePlans" />
+<section class="cd-container cpic-how" id="cach-hoat-dong" aria-labelledby="how-title">
+    <h2 id="how-title">Cách tìm ảnh</h2><ol class="cpic-workflow"><li><span>01</span> Mở album bằng mã hoặc liên kết.</li><li><span>02</span> Đồng ý xử lý khuôn mặt, chọn ảnh rõ mặt.</li><li><span>03</span> Kiểm tra kết quả và tải ảnh nếu được phép.</li></ol>
+</section>
+<section class="cd-container cpic-about" id="gioi-thieu" aria-labelledby="story-title"><h2 id="story-title">Về Cpic</h2><p class="cd-copy">Công cụ quản lý và tìm ảnh sự kiện. Quyền tìm ảnh, tải ảnh và thời hạn truy cập do studio thiết lập theo gói dịch vụ.</p></section>
+<section class="cd-container cpic-faq" id="cau-hoi" aria-labelledby="faq-title"><h2 id="faq-title">Câu hỏi thường gặp</h2><div class="cd-faq-list" data-reveal>
+    <details><summary>Studio và thợ ảnh bắt đầu sử dụng Cpic như thế nào?</summary><p>Đăng ký tài khoản nhiếp ảnh gia, xem các gói dịch vụ và chọn gói theo nhu cầu. Khi tài khoản có quyền tạo album, bạn tạo album sự kiện, nhập ảnh từ thư mục Google Drive công khai và chia sẻ liên kết hoặc mã QR cho khách.</p></details><details><summary>Gói nào hỗ trợ tìm ảnh bằng khuôn mặt?</summary><p>Xem bảng gói dịch vụ phía trên để kiểm tra tính năng tìm khuôn mặt, số album, dung lượng và thời hạn của từng gói. Quyền tìm ảnh và tải ảnh của khách phụ thuộc gói đang áp dụng và thiết lập của studio.</p></details><details><summary>Tôi có cần tạo tài khoản để tìm ảnh không?</summary><p>Không. Khách tham dự mở link hoặc quét mã QR do nhiếp ảnh gia chia sẻ. Nếu album có mật khẩu, hãy nhập mật khẩu được cung cấp.</p></details>
+    <details><summary>Tôi cần chuẩn bị ảnh khuôn mặt như thế nào?</summary><p>Dùng ảnh rõ nét, đủ sáng, thấy rõ khuôn mặt. Ảnh có nhiều người sẽ tìm các ảnh có ít nhất một người trong ảnh đã chọn. Kết quả phụ thuộc góc chụp, ánh sáng và chất lượng ảnh; bạn có thể thử lại bằng ảnh khác.</p></details>
+    <details><summary>Ảnh của nhiếp ảnh gia được lưu ở đâu?</summary><p>Nhiếp ảnh gia nhập ảnh từ thư mục Google Drive công khai. Hệ thống có thể lưu ảnh gốc, ảnh xem trước và ảnh thu nhỏ trên Cloudflare R2 khi được cấu hình. Mật khẩu và quyền tải kiểm soát truy cập qua Cpic; chúng không làm riêng tư thư mục Drive công khai.</p></details>
+    <details><summary>Tôi có thể xem và tải mọi ảnh trong album không?</summary><p>Nhiếp ảnh gia quyết định quyền xem toàn bộ album, quyền tải và thời hạn truy cập. Tìm ảnh bằng khuôn mặt cần album có gói hỗ trợ tính năng này. Album hết hạn không còn cho phép xem, tìm hoặc tải ảnh qua ứng dụng.</p></details>
+</div></section>
+<section class="cd-container cpic-final" aria-labelledby="final-title"><h2 id="final-title">Quản lý album của bạn</h2><a class="cd-button cd-button--dark" asp-area="" asp-controller="TaiKhoan" asp-action="DangKy">Đăng ký Studio</a></section>

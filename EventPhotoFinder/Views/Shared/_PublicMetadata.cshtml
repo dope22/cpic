@@ -1,0 +1,31 @@
+@inject Microsoft.Extensions.Options.IOptions<EventPhotoFinder.Options.PhotographerOptions> Site
+@{
+    var action=ViewContext.RouteData.Values["action"]?.ToString();
+    var path=action switch { "Index" => "/", "Privacy" => "/Home/Privacy", "Support" => "/Home/Support", _ => null };
+    var canonical=path==null?null:EventPhotoFinder.Services.PublicWebsite.Url(Site.Value.PublicBaseUrl,path);
+    var description=ViewData["Description"]?.ToString() ?? "Cpic — mở album sự kiện, tìm ảnh bằng khuôn mặt và chia sẻ khoảnh khắc cùng studio.";
+}
+<meta name="description" content="@description">
+<meta property="og:title" content="@ViewData["Title"] · Cpic">
+<meta property="og:description" content="@description">
+<meta property="og:type" content="website"><meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="Cpic">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="@ViewData["Title"] · Cpic">
+<meta name="twitter:description" content="@description">
+@if(canonical!=null){
+    <link rel="canonical" href="@canonical"><meta property="og:url" content="@canonical">
+    <meta property="og:image" content="@EventPhotoFinder.Services.PublicWebsite.Url(Site.Value.PublicBaseUrl,"/images/cpic/logo-primary.png")">
+}
+@if (action == "Index" && canonical != null)
+{
+    <script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new System.Collections.Generic.Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "WebSite",
+        ["name"] = EventPhotoFinder.Services.PublicWebsite.BrandName,
+        ["url"] = canonical,
+        ["inLanguage"] = "vi",
+        ["description"] = description
+    }))</script>
+}

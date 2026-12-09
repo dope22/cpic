@@ -1,0 +1,15 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Có lỗi xảy ra";
+}
+
+<h1>Chưa thể mở trang này.</h1>
+<p>Đã xảy ra lỗi khi xử lý yêu cầu. Vui lòng thử lại sau hoặc trở về trang chủ.</p>
+<a class="btn btn-primary" asp-controller="Home" asp-action="Index">Về trang chủ ↗</a>
+
+@if (Model.ShowRequestId)
+{
+    <p>
+        <strong>Mã yêu cầu:</strong> <code>@Model.RequestId</code>
+    </p>
+}

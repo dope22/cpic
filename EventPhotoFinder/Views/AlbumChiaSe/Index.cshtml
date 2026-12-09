@@ -1,0 +1,61 @@
+@model EventPhotoFinder.ViewModels.SharedAlbumVM
+@{ Layout=null; var album=Model.Album; }
+<!DOCTYPE html>
+<html lang="vi"><head><partial name="_Favicons" />
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>@(album?.TenAlbum ?? "Album không khả dụng") · Cpic</title><link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"><link rel="stylesheet" href="~/css/tho-anh.css" asp-append-version="true"><link rel="stylesheet" href="~/css/album-chia-se.css" asp-append-version="true"><link rel="stylesheet" href="~/css/cpic-fonts.css" asp-append-version="true"><link rel="stylesheet" href="~/css/cpic-theme.css" asp-append-version="true"></head>
+<body class="shared-page cd-shared">
+<header class="shared-top"><a href="/" class="shared-brand"><img class="cpic-lockup" src="~/images/cpic/logo-primary.svg" asp-append-version="true" width="152" height="56" alt="Cpic"></a><span>@(album?.Studio.TenStudio ?? "Album sự kiện")</span></header>
+<main class="shared-main">
+@if(album==null){
+    <section class="shared-lock"><span class="shared-symbol" aria-hidden="true">▧</span><h1>Album không còn khả dụng</h1><p>Liên kết có thể đã được thay đổi hoặc album đã hết hạn. Hãy liên hệ người gửi để nhận link mới.</p><a href="/" class="btn btn-outline-primary">Về trang chủ</a></section>
+}else if(Model.Locked){
+    <section class="shared-lock"><span class="shared-symbol" aria-hidden="true">⚿</span><p class="shared-eyebrow">ALBUM ĐƯỢC BẢO VỆ</p><h1>@album.TenAlbum</h1><p>Nhập mật khẩu từ người gửi để mở album.</p><form asp-action="Unlock" asp-route-token="@Model.Token" method="post">@if(Model.Error!=null){<p class="shared-error" role="alert">@Model.Error</p>}<label for="album-password">Mật khẩu album</label><input type="password" id="album-password" name="password" class="form-control" required maxlength="200" autocomplete="current-password"><button class="btn btn-primary">Mở album →</button></form></section>
+}else{
+    <section class="shared-heading @(Model.CoverPhoto != null ? "has-cover" : "")">@if(Model.CoverPhoto is {} cover){<img class="shared-cover-background" src="@Url.Action("Photo",new{token=Model.Token,id=cover.Id,v=EventPhotoFinder.Areas.Photographer.ViewModels.PhotographerUi.PhotoRevision(cover.DuongDanAnhNho)})" alt="" aria-hidden="true" fetchpriority="high" decoding="async">}<div><p class="shared-eyebrow">@album.NgayDienRa.AddHours(7).ToString("dd.MM.yyyy") · @album.Studio.TenStudio</p><h1>@album.TenAlbum</h1>@if(!string.IsNullOrWhiteSpace(album.MoTa)){<p class="shared-description">@album.MoTa</p>}</div><div class="shared-result-actions"><span class="shared-count"><b>@Model.Total</b> @(Model.Filtered?"ảnh tìm được":"ảnh")</span>@if(Model.Filtered){<a class="btn btn-outline-primary" asp-action="Index" asp-route-token="@Model.Token" asp-route-all="true">× Bỏ lọc</a>}</div></section>
+    @if(Model.FaceReady){
+        @if(!Model.FaceIndexed){<p class="shared-error" role="status">Album chưa có dữ liệu khuôn mặt sẵn sàng để tìm ảnh. Hãy quay lại sau hoặc liên hệ studio để kiểm tra tiến trình quét.</p>}
+        <form id="tim-anh" asp-action="Filter" asp-route-token="@Model.Token" method="post" enctype="multipart/form-data" data-selfie-form data-selfie-max-mb="20" class="shared-filter">
+            <div class="shared-filter-caption"><strong>Tìm ảnh của bạn</strong><span>Chụp selfie hoặc chọn ảnh rõ mặt để lọc ảnh. Với ảnh nhiều người, kết quả có ít nhất một người đã chọn.</span></div>
+            <label class="shared-file"><span class="visually-hidden">Chọn ảnh khuôn mặt</span><input type="file" name="selfie" accept="image/jpeg,image/png" class="form-control" required aria-describedby="selfie-help"></label>
+            <partial name="_SelfieCamera" /><p data-selfie-feedback class="selfie-feedback" role="status" aria-live="polite"></p>
+            <button class="btn btn-primary">Tìm ảnh của tôi</button>
+            <div class="shared-consent"><label><input type="checkbox" name="dongY" value="true" class="form-check-input" required> Tôi đồng ý xử lý khuôn mặt để tìm ảnh trong album này và có quyền sử dụng ảnh đã chọn.</label><small id="selfie-help">JPEG/PNG · tối đa 20 MB · ảnh tìm kiếm không được thêm vào album. <a asp-controller="Home" asp-action="Privacy" asp-route-token="" target="_blank" rel="noopener">Cách xử lý dữ liệu ảnh</a></small></div>
+        </form>
+    }
+    @if(Model.Filtered){
+        <div class="shared-result-privacy"><p>Kết quả có thể nhầm hoặc bỏ sót người. Kiểm tra ảnh trước khi tải xuống hoặc chia sẻ.</p><form asp-action="Forget" asp-route-token="@Model.Token" method="post"><button class="btn btn-outline-primary">Xóa kết quả tìm kiếm</button></form></div>
+    }
+    @if(Model.Error!=null){<div class="shared-error" role="alert">@Model.Error</div>}
+    <section class="album-gallery-panel shared-gallery" aria-label="Ảnh trong album" data-shared-progress-url="@Url.Action("Progress",new{token=Model.Token,filtered=Model.Filtered,page=Model.Page})" data-total="@Model.Total" data-completed="@Model.Completed" data-pending="@Model.Pending.ToString().ToLowerInvariant()"><p data-shared-progress-message class="small muted" role="status" hidden="@(!Model.Pending)">Đang tải ảnh từ Drive. Ảnh mới sẽ tự xuất hiện tại đây.</p>
+        <div class="shared-gallery-nav">
+            @if(album.ChoPhepXemTatCaAnh){
+                <nav class="shared-gallery-tabs" aria-label="Chế độ xem ảnh">
+                    <a class="@(!Model.Filtered ? "active" : "")" asp-action="Index" asp-route-token="@Model.Token" asp-route-all="true" aria-current="@(!Model.Filtered ? "page" : null)">Tất cả ảnh</a>
+                    @if(Model.Filtered){<span class="active" aria-current="page">Ảnh đã lọc <small>@Model.Total</small></span>}
+                    else if(Model.FaceReady){<a href="#tim-anh">Tìm ảnh của tôi</a>}
+                </nav>
+            }else{<h2>@(Model.Filtered ? "Ảnh có khuôn mặt của bạn" : "Ảnh của bạn")</h2>}
+            @if(Model.Filtered){<a class="shared-clear-filter" asp-action="Index" asp-route-token="@Model.Token" asp-route-all="true">× Bỏ lọc</a>}
+        </div>
+            @if(album.ChoPhepTaiAnh){<form id="download-selected" asp-action="Download" asp-route-token="@Model.Token" method="post" class="selection-toolbar"><label><input type="checkbox" data-select-matches> Chọn ảnh trên trang</label><span data-selected-count>0 ảnh đã chọn</span><button class="btn btn-primary" data-download-selected disabled>Tải ảnh đã chọn (ZIP)</button><small>Tối đa 25 ảnh / 500 MB</small></form>}
+        @if(Model.Photos.Count==0){
+            <div class="shared-empty"><span aria-hidden="true">▧</span><h3>@(Model.Filtered?Model.FaceIndexed?"Chưa tìm thấy ảnh tương đồng":"Album chưa sẵn sàng để tìm ảnh":album.ChoPhepXemTatCaAnh?"Ảnh đang được chuẩn bị":"Tìm ảnh của bạn bằng khuôn mặt")</h3><p>@(Model.Filtered?Model.FaceIndexed?"Thử ảnh đủ sáng, nhìn rõ mặt và giữ đủ trán, mắt, mũi, cằm.":"Chờ studio chuẩn bị dữ liệu khuôn mặt, rồi tìm lại. Kết quả trống chưa có nghĩa là album không có ảnh của bạn.":album.ChoPhepXemTatCaAnh?"Ảnh mới sẽ tự xuất hiện trong khi studio đang nhập album.":Model.FaceReady?"Tải ảnh khuôn mặt ở phía trên để xem những ảnh có bạn.":"Studio đang chuẩn bị chức năng tìm ảnh. Vui lòng quay lại sau.")</p></div>
+        }else{
+            <div class="photo-grid">@foreach(var photo in Model.Photos){
+                <div class="photo-tile match-tile" data-photo-id="@photo.Id" data-photo-url="@Url.Action("Photo",new{token=Model.Token,id=photo.Id,nho=true,v=EventPhotoFinder.Areas.Photographer.ViewModels.PhotographerUi.PhotoRevision(photo.DuongDanAnhNho)})">
+                    <img data-photo-src="@Url.Action("Photo",new{token=Model.Token,id=photo.Id,nho=true,v=EventPhotoFinder.Areas.Photographer.ViewModels.PhotographerUi.PhotoRevision(photo.DuongDanAnhNho)})" alt="@photo.TenTepGoc" width="@(photo.ChieuRong > 0 ? photo.ChieuRong : 1200)" height="@(photo.ChieuCao > 0 ? photo.ChieuCao : 800)" decoding="async">
+                    <noscript><img src="@Url.Action("Photo",new{token=Model.Token,id=photo.Id,nho=true})" alt="@photo.TenTepGoc" loading="lazy"></noscript>
+                    <a class="photo-open" data-lightbox data-original-ready="@(photo.TrangThaiNhapAnh==EventPhotoFinder.Models.Enums.TrangThaiXuLy.HoanThanh ? "true" : "false")" data-photo-id="@photo.Id" data-original-url="@Url.Action("Photo",new{token=Model.Token,id=photo.Id,taiVe=true})" data-photo-name="@photo.TenTepGoc" href="@Url.Action("Photo",new{token=Model.Token,id=photo.Id,v=EventPhotoFinder.Areas.Photographer.ViewModels.PhotographerUi.PhotoRevision(photo.DuongDanAnhNho)})" aria-label="Xem ảnh @photo.TenTepGoc"></a>
+                    @if(album.ChoPhepTaiAnh && photo.TrangThaiNhapAnh==EventPhotoFinder.Models.Enums.TrangThaiXuLy.HoanThanh){<label class="match-select"><input type="checkbox" name="hinhAnhIds" value="@photo.Id" form="download-selected" data-match-select data-size="@photo.KichThuocTep" aria-label="Chọn @photo.TenTepGoc"></label><a class="match-download" href="@Url.Action("Photo",new{token=Model.Token,id=photo.Id,taiVe=true})">↓ Tải gốc</a>}
+                    <strong>@photo.TenTepGoc</strong>
+                </div>
+            }</div>
+            @if(Model.Pages>1){<nav class="shared-pagination" aria-label="Chuyển trang ảnh">@if(Model.Page>1){<a asp-action="Index" asp-route-token="@Model.Token" asp-route-page="@(Model.Page-1)" asp-route-filtered="@Model.Filtered">← Trang trước</a>}<span>Trang @Model.Page / @Model.Pages</span>@if(Model.Page<Model.Pages){<a asp-action="Index" asp-route-token="@Model.Token" asp-route-page="@(Model.Page+1)" asp-route-filtered="@Model.Filtered">Trang sau →</a>}</nav>}
+        }
+    </section>
+}
+</main><footer class="shared-footer"><span>Cpic</span><a asp-controller="Home" asp-action="Support" asp-route-token="">Hỗ trợ</a><a asp-controller="Home" asp-action="Privacy" asp-route-token="">Quyền riêng tư</a>@if(album!=null){<span>Album lưu đến @album.NgayHetHan.AddHours(7).ToString("dd/MM/yyyy")</span>}</footer>
+<dialog id="photo-viewer" class="photo-viewer" aria-label="Xem ảnh trong album"><div class="viewer-toolbar"><span id="viewer-counter"></span><a id="viewer-download" data-download-allowed="@((album?.ChoPhepTaiAnh==true).ToString().ToLowerInvariant())" class="viewer-download" href="#" hidden="@(album?.ChoPhepTaiAnh!=true)">↓ Tải ảnh gốc</a><button type="button" id="viewer-close" aria-label="Đóng trình xem ảnh">×</button></div><button type="button" id="viewer-prev" class="viewer-arrow previous" aria-label="Ảnh trước">‹</button><div id="viewer-stage" class="viewer-stage"></div><p id="viewer-loading" class="viewer-loading" role="status">Đang tải ảnh…</p><button type="button" id="viewer-next" class="viewer-arrow next" aria-label="Ảnh tiếp theo">›</button><div class="viewer-footer"><span id="viewer-name"></span><span>← → Chuyển ảnh · Esc Đóng</span></div></dialog>
+<script src="~/js/shared-image-loader.js" asp-append-version="true"></script><script src="~/js/photo-gallery.js" asp-append-version="true"></script><script src="~/js/tho-anh.js" asp-append-version="true"></script><script src="~/js/selfie-search.js" asp-append-version="true"></script><script src="~/js/selfie-camera.js" asp-append-version="true"></script><script src="~/js/album-chia-se.js" asp-append-version="true"></script>
+<partial name="_PageLifecycle" />
+</body></html>
