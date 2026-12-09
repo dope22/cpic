@@ -1,0 +1,26 @@
+const fs=require('fs'), path=require('path'), assert=require('assert/strict'), {chromium}=require('playwright');
+const root=path.resolve(__dirname,'../EventPhotoFinder');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const uri=p=>'data:image/svg+xml;base64,'+Buffer.from(read(p)).toString('base64');
+const asset=html=>html.replace(/~\/images\/cpic\/[\w.-]+\.svg/g,m=>uri('wwwroot/'+m.slice(2)));
+const styles=(...names)=>names.map(n=>'<style>'+read('wwwroot/'+n)+'</style>').join('');
+const logo='<img class="cpic-lockup" width="152" height="56" src="'+uri('wwwroot/images/cpic/logo-primary.svg')+'" alt="Cpic">';
+const home=read('Views/Home/Index.cshtml').match(/<section class="cd-container cpic-hero"[\s\S]*?<\/section>/)[0].replace(/<partial name="_HomeStudioCta"[^>]+>/,'<a class="cd-button cd-button--light">Đăng nhập Studio ↗</a>');
+const form=read('Views/AlbumChiaSe/Index.cshtml').match(/<form id="tim-anh"[\s\S]*?<\/form>/)[0].replace(/<partial name="_SelfieCamera"\s*\/>/,read('Views/Shared/_SelfieCamera.cshtml'));
+const fixtureHome=asset('<meta name="viewport" content="width=device-width, initial-scale=1">'+styles('css/gioi-thieu.css','css/cpic-theme.css')+'<body class="cd-home cd-home--ready"><header class="cd-header"><div class="cd-nav-shell cd-container"><a class="cd-brand">'+logo+'</a><nav class="cd-nav"><a>Trang chủ</a><a>Người tham dự</a><a>Studio</a><a>Gói dịch vụ</a></nav><button class="cd-menu-toggle"><span></span><span></span></button><div class="cd-nav-action"><a class="cd-login-link">Đăng nhập</a><a class="cd-button cd-button--dark">Đăng ký Studio ↗</a></div></div></header><main>'+home+'</main></body>');
+const gallery=Array.from({length:12},(_,i)=>'<div class="photo-tile match-tile"><img src="'+uri('wwwroot/images/cpic/concept-A-geometric.svg')+'" alt="Ảnh thử"><label class="match-select"><input type="checkbox" data-match-select data-size="10000" form="download-selected"></label><a class="match-download">Tải gốc</a></div>').join('');
+const fixtureAlbum='<meta name="viewport" content="width=device-width, initial-scale=1">'+styles('lib/bootstrap/dist/css/bootstrap.min.css','css/tho-anh.css','css/album-chia-se.css','css/cpic-theme.css')+'<body class="shared-page cd-shared"><header class="shared-top"><a class="shared-brand">'+logo+'</a><span>Studio mẫu</span></header><main class="shared-main"><section class="shared-heading"><div><p class="shared-eyebrow">09.12.2026 · Studio mẫu</p><h1>Album sự kiện</h1></div><span class="shared-count"><b>12</b> ảnh</span></section>'+form+'<section class="album-gallery-panel shared-gallery"><div class="shared-gallery-nav"><nav class="shared-gallery-tabs"><a class="active">Tất cả ảnh</a><a>Tìm ảnh của tôi</a></nav></div><form id="download-selected" class="selection-toolbar"><label><input type="checkbox" data-select-matches> Chọn ảnh trên trang</label><span data-selected-count>0 ảnh đã chọn</span><button class="btn btn-primary" data-download-selected disabled>Tải ảnh đã chọn (ZIP)</button><small>Tối đa 25 ảnh / 500 MB</small></form><div class="photo-grid">'+gallery+'</div></section></main></body>';
+(async()=>{const browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true,args:['--no-sandbox']});const page=await browser.newPage();for(const width of [375,1440]){
+ await page.setViewportSize({width,height:width===375?812:900});
+ await page.setContent(fixtureHome);
+ const home=await page.evaluate(()=>({pageWidth:document.documentElement.scrollWidth,submit:document.querySelector('.cd-album-submit').getBoundingClientRect().bottom,header:document.querySelector('header').getBoundingClientRect().height,logo:document.querySelector('.cpic-lockup').getBoundingClientRect().width}));
+ console.log('Home',width,home);assert.ok(home.pageWidth<=width);assert.ok(home.logo>=112);assert.ok(home.submit<= (width===375?812:900),'Album CTA must be above fold');
+ await page.screenshot({path:path.join(require('os').tmpdir(),'cpic-home-'+width+'.png')});
+ await page.setContent(fixtureAlbum);
+ const album=await page.evaluate(()=>{const btn=document.querySelector('[data-download-selected]'),bar=document.querySelector('#download-selected'),grid=document.querySelector('.photo-grid');return {pageWidth:document.documentElement.scrollWidth,buttonHeight:btn.getBoundingClientRect().height,barPosition:getComputedStyle(bar).position,barBottom:bar.getBoundingClientRect().bottom,columns:getComputedStyle(grid).gridTemplateColumns,cardBackground:getComputedStyle(document.querySelector('.shared-filter')).backgroundColor}});
+ console.log('Album',width,album);assert.ok(album.pageWidth<=width);
+ if(width===375){assert.equal(album.barPosition,'fixed');assert.ok(album.buttonHeight>=44);assert.equal(album.barBottom,812);assert.equal(album.columns.split(' ').length,2)}
+ await page.screenshot({path:path.join(require('os').tmpdir(),'cpic-album-'+width+'.png')});
+ await page.locator('.selfie-camera-dialog').evaluate(d=>d.showModal());const d=await page.locator('.selfie-camera-dialog').boundingBox();assert.ok(d.width<=width-12);assert.equal(await page.locator('.cpic-viewfinder i').count(),4);await page.screenshot({path:path.join(require('os').tmpdir(),'cpic-camera-'+width+'.png')});
+}
+await browser.close();})().catch(e=>{console.error(e);process.exit(1)});
