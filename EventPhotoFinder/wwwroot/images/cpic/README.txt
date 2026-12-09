@@ -1,0 +1,2 @@
+Cpic brand identity | Selected concept A
+Use logo-primary on pale surfaces; dark lockup on deep black. SVG logo glyphs are outlined, not font dependent. Keep 1/4 symbol height of clear space; minimum symbol 24 px or 6 mm; horizontal 112 px or 28 mm. Use deep black for small text on green; green is an accent on white, not body copy. Recommended fonts Manrope and Inter (not bundled). No distortion, glow, gradient or added camera motifs. Proposed identity: obtain trademark clearance before registration or commercial rollout.
